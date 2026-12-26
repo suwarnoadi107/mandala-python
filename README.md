@@ -1,5 +1,8 @@
 # Mandala MetOcean Data Platform (Python Full-Stack)
 
+[![CI](https://github.com/suwarnoadi107/mandala-python/actions/workflows/ci.yml/badge.svg)](https://github.com/suwarnoadi107/mandala-python/actions/workflows/ci.yml)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/suwarnoadi107/mandala-python)
+
 A complete, self-contained **Python** geospatial & meteorological-oceanographic (**MetOcean**) platform combining:
 
 1. **Frontend API Gateway (`frontend/`)** — Flask + Flask-JWT-Extended + AES-256-CBC encrypted SQLite RBAC (`users.db`) + Redis singleflight caching + Gzip compression + Python/JS SDKs + standalone Web Test App (`frontend/web_test_app/`).
@@ -139,6 +142,14 @@ docker compose exec backend python -m unittest discover -s tests
 # Run frontend gateway unit tests
 docker compose exec frontend pytest
 ```
+
+---
+
+## Free Cloud Demo (GitHub Codespaces & GitHub Pages)
+
+- **Run Full Stack in the Cloud (Free via GitHub Codespaces)**: Click the **Open in GitHub Codespaces** badge above, then run `docker compose up -d --build`. GitHub Codespaces automatically forwards ports `2008` (Frontend Swagger UI), `18450` (Backend), and `19001` (MinIO Console) to HTTPS preview URLs.
+- **Automated CI (Free via GitHub Actions)**: Every push to `main` builds the Docker Compose stack, runs backend `unittest` + frontend `pytest`, and executes all end-to-end checks in `demo/verify_fullstack.sh`.
+- **Static Web UI (Optional Free GitHub Pages)**: Trigger **Actions -> Deploy Web Test App to GitHub Pages** to publish `frontend/web_test_app/` on GitHub Pages.
 
 ---
 

@@ -1,0 +1,54 @@
+name: CI - Full-Stack Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-fullstack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Build and start full-stack demo
+        run: docker compose up -d --build
+
+      - name: Wait for Backend & Frontend services to become healthy
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:18450/health > /dev/null && curl -sf http://127.0.0.1:2008/apispec_1.json > /dev/null; then
+              echo "Both backend and frontend are healthy!"
+              exit 0
+            fi
+            sleep 3
+          done
+          docker compose ps
+          docker compose logs --tail=80
+          exit 1
+
+      - name: Run Backend unit tests
+        run: docker compose exec -T backend python -m unittest discover -s tests
+
+      - name: Run Frontend Gateway pytest suite
+        run: docker compose exec -T frontend pytest
+
+      - name: Run Backend end-to-end demo verification (25 checks)
+        run: bash backend/demo/verify_demo.sh
+
+      - name: Run Full-Stack end-to-end verification (Auth -> FE -> Backend -> MinIO)
+        run: bash demo/verify_fullstack.sh
+
+      - name: Dump logs on failure
+        if: failure()
+        run: docker compose logs --tail=120
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v

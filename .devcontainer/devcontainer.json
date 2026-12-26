@@ -1,0 +1,33 @@
+{
+  "name": "Mandala Python Full-Stack Demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "version": "latest",
+      "moby": false
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11"
+    }
+  },
+  "forwardPorts": [2008, 18450, 19001, 8080],
+  "portsAttributes": {
+    "2008": {
+      "label": "Frontend API Gateway (Swagger: /apidocs/)",
+      "onAutoForward": "notify"
+    },
+    "18450": {
+      "label": "Backend Data Engine (Swagger: /apidocs/)",
+      "onAutoForward": "silent"
+    },
+    "19001": {
+      "label": "MinIO S3 Console (minioadmin / minioadmin)",
+      "onAutoForward": "silent"
+    },
+    "8080": {
+      "label": "Demo Web Test App",
+      "onAutoForward": "silent"
+    }
+  },
+  "postAttachCommand": "echo 'Ready! Run: docker compose up -d --build && bash demo/verify_fullstack.sh'"
+}
