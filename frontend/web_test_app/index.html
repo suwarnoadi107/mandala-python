@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMS Web Dashboard - Data API & RBAC System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div class="brand-title">
+                <h1>MMS Web Dashboard</h1>
+                <p>Data Model, Grid, Radar & Observasi (MetOcean)</p>
+            </div>
+        </div>
+
+        <div class="user-section">
+            <div id="session-badge" class="badge badge-guest">
+                <span class="dot">●</span>
+                <span id="role-text">TAMU PUBLIK</span>
+            </div>
+            <span id="username-display" style="font-size: 0.85rem; color: var(--text-secondary);">Guest</span>
+            <button id="auth-action-btn" class="btn btn-outline">Masuk / Auth</button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div class="container">
+
+        <!-- RBAC Banner -->
+        <div class="rbac-banner">
+            <div>
+                <strong id="rbac-title">Hak Akses: Tamu Publik (Public Access)</strong>
+                <p id="rbac-desc">Anda dapat melihat data & metadata. Untuk fitur unduh dan manajemen pengguna, silakan login sebagai Pengguna Terdaftar atau Admin.</p>
+            </div>
+            <button id="switch-role-btn" class="btn btn-outline" style="font-size: 0.8rem; padding: 0.35rem 0.85rem;">Ganti Akun</button>
+        </div>
+
+        <!-- Tab Navigation Bar -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="data-tab">📊 Data Viewer</button>
+            <button class="tab-btn" data-tab="metadata-tab">📋 Metadata Inspector</button>
+            <button class="tab-btn" data-tab="health-tab">🩺 Health & Monitoring</button>
+            <button class="tab-btn disabled" id="tab-download-btn" data-tab="download-tab">📥 Download Data <span style="font-size: 0.7rem; opacity: 0.7;">(User/Admin)</span></button>
+            <button class="tab-btn disabled" id="tab-admin-btn" data-tab="admin-tab">⚙️ Admin Panel <span style="font-size: 0.7rem; opacity: 0.7;">(Admin Only)</span></button>
+        </div>
+
+        <!-- TAB 1: Data Viewer -->
+        <div id="data-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-title">
+                    <span>Filter & Parameter Data</span>
+                    <span class="decryption-status">🔑 JWT Protected API</span>
+                </div>
+                <div class="grid-controls">
+                    <div class="form-group">
+                        <label>Datatype</label>
+                        <select id="data-datatype" class="form-control">
+                            <option value="model">Model</option>
+                            <option value="obs">Obs (Observasi)</option>
+                            <option value="grid">Grid</option>
+                            <option value="weather_radar">Weather Radar</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dataname</label>
+                        <select id="data-dataname" class="form-control">
+                            <option value="inacawo_wrf_2d">inacawo_wrf_2d</option>
+                            <option value="inawaves">inawaves</option>
+                            <option value="bada">bada</option>
+                            <option value="svp">svp</option>
+                            <option value="vaws">vaws</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Variabel (OPTIONAL)</label>
+                        <input type="text" id="data-var" class="form-control" placeholder="TEMP, TEMP_AIR_2M, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label>Level (OPTIONAL)</label>
+                        <input type="text" id="data-level" class="form-control" placeholder="1000, 850, etc.">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date (OPTIONAL)</label>
+                        <input type="date" id="data-startdate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date (OPTIONAL)</label>
+                        <input type="date" id="data-enddate" class="form-control">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem;">
+                    <button id="fetch-data-btn" class="btn btn-primary">Tampilkan Data API</button>
+                    <button id="cancel-data-btn" class="btn btn-danger" style="display: none;">Batal (Abort Request)</button>
+                    <label style="font-size: 0.85rem; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 0.35rem;">
+                        <input type="checkbox" id="auto-chunk-check" checked> Auto-Chunking (Pecah Data Rentang Panjang > 14 Hari)
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Hasil Data API</span>
+                    <span id="data-status-tag" style="font-size: 0.8rem; color: var(--text-secondary);">Belum ada permintaan</span>
+                </div>
+                <div id="data-output" class="result-box">// Pilih filter dan klik "Tampilkan Data API"</div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Metadata Inspector -->
+        <div id="metadata-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">Metadata Inspector</div>
+                <div class="grid-controls">
+                    <div class="form-group">
+                        <label>Datatype</label>
+                        <select id="meta-datatype" class="form-control">
+                            <option value="model">Model</option>
+                            <option value="obs">Obs</option>
+                            <option value="grid">Grid</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Dataname</label>
+                        <select id="meta-dataname" class="form-control">
+                            <option value="inacawo_wrf_2d">inacawo_wrf_2d</option>
+                            <option value="inawaves">inawaves</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button id="fetch-meta2-btn" class="btn btn-primary">Inspeksi Metadata 2</button>
+                    <button id="fetch-meta1-btn" class="btn btn-outline">Inspeksi Metadata 1</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Hasil Metadata</div>
+                <div id="meta-output" class="result-box">// Klik inspeksi metadata untuk melihat hasil</div>
+            </div>
+        </div>
+
+        <!-- TAB: Health & Status Monitor -->
+        <div id="health-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">
+                    <span>🩺 System & Data Health Monitor</span>
+                    <span class="decryption-status">🟢 Live Pipeline Health</span>
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Pantau status ketersediaan data, jumlah rekaman berkas, serta waktu data terbaru (latest timestamp) untuk model, observasi, radar, dan satelit.
+                </p>
+                <div class="grid-controls">
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Pilih Endpoint / Instrumen</label>
+                        <select id="health-resource" class="form-control">
+                            <option value="summary">🌐 Summary (Ringkasan Seluruh Data)</option>
+                            <option value="model/forecast">🌦️ Model Forecast (INAFLOWS, INAWAVES, WRF)</option>
+                            <option value="obs">📡 Observasi Gabungan (Seluruh Instrumen)</option>
+                            <option value="obs/maws">🏝️ Marine AWS (MAWS)</option>
+                            <option value="obs/vaws">🚢 Vessel AWS (VAWS)</option>
+                            <option value="obs/svp">🌊 Surface Velocity Profiler (SVP Drifter Buoy)</option>
+                            <option value="obs/arvor_i">⚓ Profiling Float Arvor I</option>
+                            <option value="obs/arvor_c">⚓ Profiling Float Arvor C</option>
+                            <option value="radar/hf">📡 HF Radar (Bada & Sega)</option>
+                            <option value="radar/weather">🌧️ Weather Radar</option>
+                            <option value="satellite/himawari">🛰️ Satelit Himawari-9 (Band & RGB)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
+                    <button id="fetch-health-btn" class="btn btn-primary">Periksa Status Health</button>
+                    <button id="refresh-summary-btn" class="btn btn-outline">Muat Ringkasan (Summary)</button>
+                </div>
+            </div>
+
+            <!-- Health Summary Metric Cards & Table -->
+            <div class="card" id="health-summary-card" style="display: none;">
+                <div class="card-title">
+                    <span>Ringkasan Katalog Ketersediaan</span>
+                    <span id="health-summary-badge" class="badge badge-user">READY</span>
+                </div>
+                <div id="health-summary-metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                    <!-- Populated via JavaScript -->
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="user-table" id="health-summary-table">
+                        <thead>
+                            <tr>
+                                <th>Kategori</th>
+                                <th>Resource</th>
+                                <th>Status File</th>
+                                <th>Total Records</th>
+                                <th>Endpoint</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="health-summary-tbody">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Health Detail Result -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Hasil Data Health Detail</span>
+                    <span id="health-status-tag" style="font-size: 0.8rem; color: var(--text-secondary);">Belum ada permintaan</span>
+                </div>
+                <div id="health-output" class="result-box">// Pilih endpoint dan klik "Periksa Status Health"</div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Download Data (User & Admin Only) -->
+        <div id="download-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">Fitur Unduh Data (Memerlukan Akun Terdaftar)</div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Gunakan fitur ini untuk mengunduh dataset lengkap dalam format CSV, NetCDF, atau Zarr.
+                </p>
+                <div class="grid-controls">
+                    <div class="form-group">
+                        <label>Datatype</label>
+                        <input type="text" id="dl-datatype" class="form-control" value="model">
+                    </div>
+                    <div class="form-group">
+                        <label>Dataname</label>
+                        <input type="text" id="dl-dataname" class="form-control" value="inacawo_wrf_2d">
+                    </div>
+                    <div class="form-group">
+                        <label>Format File</label>
+                        <select id="dl-format" class="form-control">
+                            <option value="csv">CSV</option>
+                            <option value="zarr">ZARR</option>
+                            <option value="nc">NetCDF (NC)</option>
+                        </select>
+                    </div>
+                </div>
+                <button id="download-submit-btn" class="btn btn-primary">Unduh Data</button>
+            </div>
+            <div class="card">
+                <div class="card-title">Hasil Payload Unduhan</div>
+                <div id="download-output" class="result-box">// Hasil file unduhan</div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Admin Panel (Admin Only) -->
+        <div id="admin-tab" class="tab-content">
+            <div class="card">
+                <div class="card-title">Manajemen Akun Pengguna (RBAC Policy)</div>
+                <form id="create-user-form">
+                    <div class="grid-controls">
+                        <div class="form-group">
+                            <label>Username Baru</label>
+                            <input type="text" id="new-user-name" class="form-control" placeholder="Contoh: operator_surabaya" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="new-user-pass" class="form-control" placeholder="Password minimal 6 karakter" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Role (Hak Akses)</label>
+                            <select id="new-user-role" class="form-control">
+                                <option value="operator">Operator</option>
+                                <option value="analyst">Analyst</option>
+                                <option value="user">User Terdaftar</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Tambah Akun Terdaftar</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Daftar Pengguna Terdaftar dalam Database SQLite</span>
+                    <button id="refresh-users-btn" class="btn btn-outline" style="font-size: 0.8rem;">Refresh List</button>
+                </div>
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <!-- Populated via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Login Modal -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Autentikasi MMS Dashboard</h2>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+                <button id="modal-tab-login" class="btn btn-primary" style="flex: 1;">User / Admin</button>
+                <button id="modal-tab-guest" class="btn btn-outline" style="flex: 1;">Tamu Publik</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="form-control" placeholder="Masukkan username (cth: admin)" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="Masukkan password (cth: admin123)" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk Akun</button>
+            </form>
+
+            <!-- Guest Form -->
+            <div id="guest-form" style="display: none;">
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    Akses Publik Tanpa Akun: Anda mendapatkan Token Tamu otomatis untuk membaca data dan metadata MMS Dashboard.
+                </p>
+                <button id="guest-login-btn" class="btn btn-primary" style="width: 100%;">Masuk Sesi Tamu Publik</button>
+            </div>
+
+            <div id="auth-error-msg" style="color: var(--danger); font-size: 0.85rem; margin-top: 1rem; text-align: center;"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        MMS Web Dashboard API Application (Secured with Flask-JWT-Extended)
+    </footer>
+
+    <script src="mms_client.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

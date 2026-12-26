@@ -1,0 +1,37 @@
+# Environment & Secret Configuration
+.env
+.env.*
+!.env.example
+
+# Security & SSL Credentials
+ssl/*.key
+ssl/*.crt
+ssl/*.pem
+
+# Database Files
+*.db
+*.sqlite
+*.sqlite3
+
+# Runtime Watcher State, Lock & Log Files
+.model_runtime_state.json
+.model_runtime_state.json.tmp
+.model_watcher.lock
+model_watcher.log
+
+# Python Caches & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.cache
+.env/
+venv/
+ENV/
+
+# System & IDE Files
+.DS_Store
+.vscode/
+.idea/

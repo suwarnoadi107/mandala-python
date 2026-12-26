@@ -1,0 +1,54 @@
+# Environment & Secret Configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# SSL / TLS Private Keys & Certificates
+ssl/
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+
+# SQLite Databases & Local State
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.model_runtime_state.json
+.model_runtime_state.json.tmp
+.model_watcher.lock
+
+# Logs & Backups
+*.log
+backups/
+*.bak
+*.bak.*
+
+# Python Caches & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.cache/
+.venv/
+venv/
+ENV/
+
+# Temporary Export Artifacts
+*.nc
+*.zarr.zip
+
+# OS & IDE Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
