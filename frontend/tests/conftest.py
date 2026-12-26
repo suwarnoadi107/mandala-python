@@ -1,8 +1,16 @@
 import os
+import sys
 import tempfile
 import sqlite3
+from pathlib import Path
 import pytest
 from werkzeug.security import generate_password_hash
+
+# Ensure frontend root directory is importable regardless of pytest invocation mode
+_FRONTEND_DIR = str(Path(__file__).resolve().parent.parent)
+if _FRONTEND_DIR not in sys.path:
+    sys.path.insert(0, _FRONTEND_DIR)
+
 import api
 
 @pytest.fixture(scope="session")
@@ -14,6 +22,8 @@ def app():
     api.DB_PATH = db_path
     api.app.config["TESTING"] = True
     api.app.config["JWT_SECRET_KEY"] = "test-jwt-secret-key-32bytes-long!"
+    if not api.WMS_API_KEY:
+        api.WMS_API_KEY = "test-wms-api-key"
     
     # Configure NullCache for isolated unit testing (no Redis dependency)
     api.cache.init_app(api.app, config={"CACHE_TYPE": "NullCache"})

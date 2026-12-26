@@ -175,3 +175,4 @@ zope.interface==8.5
 flask-limiter
 flask-jwt-extended
 cryptography
+pytest
